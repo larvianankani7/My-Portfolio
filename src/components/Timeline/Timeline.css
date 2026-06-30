@@ -1,0 +1,112 @@
+.timeline{
+    min-height:100vh;
+    padding:100px 80px;
+    position:relative;
+}
+.timeline-content p{
+    line-height:1.9;
+    color:#bdbdbd;
+    line-height:1.8;
+}
+.timeline-container{
+    position:relative;
+    margin-top:80px;
+}
+.timeline-container::before{
+    content:"";
+    position:absolute;
+    left:50%;
+    top:0;
+    width:4px;
+    height:100%;
+    transform:translateX(-50%);
+    background:linear-gradient(
+        to bottom,
+        #7b5cff,
+        transparent
+    );
+}
+.timeline-item{
+    width:50%;
+    position:relative;
+    margin-bottom:80px;
+}
+.timeline-item.left{
+    left:0;
+    padding-right:60px;
+}
+.timeline-item.right{
+    left:50%;
+    padding-left:60px;
+}
+.timeline-dot{
+    position:absolute;
+    top:30px;
+    width:20px;
+    height:20px;
+    background:#7b5cff;
+    border-radius:50%;
+    box-shadow:
+        0 0 20px #7b5cff;
+}
+.timeline-item.left .timeline-dot{
+    right:-10px;
+}
+.timeline-item.right .timeline-dot{
+    left:-10px;
+}
+.timeline-content{
+    background:#181820;
+    padding:30px;
+    border-radius:18px;
+    border:1px solid rgba(123,92,255,.25);
+    transition:.35s;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:12px;
+}
+.timeline-content:hover{
+    transform:translateY(-10px);
+    border-color:#7b5cff;
+    box-shadow:
+        0 20px 40px rgba(123,92,255,.3);
+}
+.timeline-year{
+    display:inline-block;
+    width:fit-content;
+    padding:8px 16px;
+    margin-bottom:18px;
+    background:#7b5cff;
+    color:white;
+    border-radius:999px;
+    font-size:.9rem;
+    font-weight:600;
+    letter-spacing:.5px;
+}
+.timeline-content h3{
+    margin:10px 0;
+    color:white;
+}
+
+.timeline-content h4{
+    color:#cfcfcf;
+    margin-bottom:15px;
+}
+@media(max-width:900px){
+    .timeline{
+        padding:80px 30px;
+    }
+    .timeline-container::before{
+        left:18px;
+    }
+    .timeline-item{
+        width:100%;
+        left:0!important;
+        padding-left:55px;
+        padding-right:0;
+    }
+    .timeline-dot{
+        left:8px!important;
+    }
+}
