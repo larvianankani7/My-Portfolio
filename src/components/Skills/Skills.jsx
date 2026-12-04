@@ -1,125 +1,162 @@
+import { useEffect, useRef } from "react";
 import "./Skills.css";
+import {
+  professionalSkills,
+  technicalSkillCategories,
+} from "./skillsData";
 
-import reactLogo from "../../assets/images/react.svg";
-import htmlLogo from "../../assets/images/html.svg";
-import cssLogo from "../../assets/images/css.svg";
-import jsLogo from "../../assets/images/javascript.svg";
+const SKILL_CARD_VIDEO_SRC = "/skill-card-bg.mp4";
 
-import javaLogo from "../../assets/images/java.svg";
-import springLogo from "../../assets/images/spring.svg";
-import nodeLogo from "../../assets/images/node.svg";
-import expressLogo from "../../assets/images/express.svg";
+function SkillCard({ skill, variant = "technical" }) {
+  const cardRef = useRef(null);
+  const videoRef = useRef(null);
 
-import mysqlLogo from "../../assets/images/mysql.svg";
-import mongoLogo from "../../assets/images/mongodb.svg";
+  useEffect(() => {
+    const card = cardRef.current;
+    const video = videoRef.current;
+    if (!card || !video) return;
 
-import gitLogo from "../../assets/images/git.svg";
-import githubLogo from "../../assets/images/github.svg";
-import vscodeLogo from "../../assets/images/vscode.svg";
-import postmanLogo from "../../assets/images/postman.svg";
-import viteLogo from "../../assets/images/vite.svg";
-import aiLogo from "../../assets/images/ai.svg";
+    video.muted = true;
+    video.defaultMuted = true;
 
-import pythonLogo from "../../assets/images/python.svg";
-import cLogo from "../../assets/images/c.svg";
-import cppLogo from "../../assets/images/cpp.svg";
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const skillData = {
+    if (prefersReducedMotion) {
+      video.pause();
+      return;
+    }
 
-    Frontend: [
-        { name: "React", logo: reactLogo },
-        { name: "HTML", logo: htmlLogo },
-        { name: "CSS", logo: cssLogo },
-        { name: "JavaScript", logo: jsLogo },
-        { name: "Vite", logo: viteLogo }
-    ],
+    if (typeof IntersectionObserver === "undefined") {
+      const p = video.play();
+      if (p && typeof p.catch === "function") p.catch(() => {});
+      return;
+    }
 
-    Backend: [
-        { name: "Java", logo: javaLogo },
-        { name: "Spring Boot", logo: springLogo },
-        { name: "Node.js", logo: nodeLogo },
-        { name: "Express", logo: expressLogo }
-    ],
-
-    Database: [
-        { name: "MySQL", logo: mysqlLogo },
-        { name: "MongoDB", logo: mongoLogo }
-    ],
-
-    Languages: [
-        { name: "Python", logo: pythonLogo },
-        { name: "C", logo: cLogo },
-        { name: "C++", logo: cppLogo },
-        { name: "SQL", logo: mysqlLogo }
-    ],
-
-    Tools: [
-        { name: "Git", logo: gitLogo },
-        { name: "GitHub", logo: githubLogo },
-        { name: "VS Code", logo: vscodeLogo },
-        { name: "Postman", logo: postmanLogo },
-        { name: "AI / LLM", logo: aiLogo }
-    ]
-
-};
-
-function Skills() {
-
-    return (
-
-        <section className="skills" id="skills">
-
-            <h2 className="section-title">
-                Skills
-            </h2>
-
-            {
-
-                Object.entries(skillData).map(([category, skills]) => (
-
-                    <div
-                        className="skill-section"
-                        key={category}
-                    >
-
-                        <h3>{category}</h3>
-
-                        <div className="skills-grid">
-
-                            {
-
-                                skills.map((skill) => (
-
-                                    <div
-                                        className="skill-card"
-                                        key={skill.name}
-                                    >
-
-                                        <img
-                                            src={skill.logo}
-                                            alt={skill.name}
-                                        />
-
-                                        <span>{skill.name}</span>
-
-                                    </div>
-
-                                ))
-
-                            }
-
-                        </div>
-
-                    </div>
-
-                ))
-
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const playPromise = video.play();
+            if (playPromise && typeof playPromise.catch === "function") {
+              playPromise.catch(() => {});
             }
-
-        </section>
-
+          } else {
+            video.pause();
+          }
+        }
+      },
+      { rootMargin: "160px 0px" }
     );
 
+    observer.observe(card);
+    return () => observer.disconnect();
+  }, []);
+
+  const IconComponent = skill.Icon;
+  const imgClass = skill.invert
+    ? "skill-card-img skill-card-img--invert"
+    : skill.brighten
+      ? "skill-card-img skill-card-img--bright"
+      : "skill-card-img";
+
+  return (
+    <div
+      ref={cardRef}
+      className={`skill-card skill-card--${variant}`}
+    >
+      <video
+        ref={videoRef}
+        className="skill-card-video"
+        src={SKILL_CARD_VIDEO_SRC}
+        autoPlay
+        loop
+        muted
+        playsInline
+        preload="metadata"
+        aria-hidden="true"
+      />
+      <div className="skill-card-overlay" aria-hidden="true" />
+
+      <div className="skill-card-content">
+        <div className="skill-card-icon-wrap">
+          {skill.logo ? (
+            <img
+              src={skill.logo}
+              alt={skill.name}
+              className={imgClass}
+              loading="lazy"
+            />
+          ) : IconComponent ? (
+            <IconComponent
+              className="skill-card-vector"
+              style={{ color: skill.iconColor || "#c4b5fd" }}
+              aria-hidden="true"
+            />
+          ) : null}
+        </div>
+        <span className="skill-card-name">{skill.name}</span>
+      </div>
+    </div>
+  );
+}
+
+function Skills() {
+  return (
+    <section className="skills" id="skills">
+      <h2 className="section-title">Skills</h2>
+
+      <div className="skills-group" aria-label="Technical Skills">
+        {technicalSkillCategories.map(({ category, skills }) => (
+          <div className="skill-section" key={category}>
+            <h3>{category}</h3>
+
+            <div className="skills-grid">
+              {skills.map((skill) => (
+                <SkillCard
+                  key={skill.name}
+                  skill={skill}
+                  variant="technical"
+                />
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="skills-divider" aria-hidden="true" />
+
+      <div
+        className="skills-group skills-group--professional"
+        aria-labelledby="professional-skills-heading"
+      >
+        <div className="skill-section">
+          <div className="skills-group-header">
+            <span className="skills-group-badge">Beyond Code</span>
+            <h3 id="professional-skills-heading">
+              Professional &amp; Extracurricular Skills
+            </h3>
+            <p className="skills-group-subtitle">
+              Strengths built through internships, 10+ hackathons, and
+              collaborative problem solving.
+            </p>
+          </div>
+
+          <div className="skills-grid">
+            {professionalSkills.map((skill) => (
+              <SkillCard
+                key={skill.name}
+                skill={skill}
+                variant="professional"
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
 }
 
 export { Skills };

@@ -12,15 +12,19 @@ html{
 
     scroll-behavior:smooth;
 
+    overflow-x:hidden;
+
 }
 
 body{
 
-    background:#121218;
+    background:#09090e;
 
     color:white;
 
     font-family:sans-serif;
+
+    overflow-x:hidden;
 
 }
 
@@ -29,5 +33,23 @@ body{
     width:100%;
 
     min-height:100vh;
+
+    position:relative;
+
+}
+
+.app-shell{
+
+    position:relative;
+
+    z-index:1;
+
+    min-height:100vh;
+
+    display:flex;
+
+    flex-direction:column;
+
+    overflow-x:hidden;
 
 }
